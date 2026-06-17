@@ -13,7 +13,6 @@ import World4 from "./worlds/World4";
 import World5 from "./worlds/World5";
 import { WORLDS, WORLD_IDS } from "@/data/worlds";
 import type { SceneId } from "@/data/worlds";
-import { firePop } from "@/lib/confetti";
 import { sound } from "@/lib/sound";
 
 export default function Game() {
@@ -37,7 +36,6 @@ export default function Game() {
     const idx = WORLD_IDS.indexOf(scene);
     if (idx === -1 || idx >= WORLD_IDS.length - 1) return;
     sound.jump();
-    firePop(0.5, 0.78, WORLDS[idx].accent);
     setScene(WORLD_IDS[idx + 1]);
   }, [scene]);
 
