@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TravelQuiz — Find Your Travel Persona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;600;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1a17;
+      --navy: #12365b;
+      --muted: #6c645c;
+      --paper: #f7eedf;
+      --panel: #fff6e7;
+      --line: #d9cbb6;
+      --coral: #cf4c3a;
+      --teal: #157f78;
+      --gold: #d79a2b;
+      --sky: #7db7d6;
+      --shadow: 0 18px 50px rgba(61,43,25,0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,250,241,0.9), transparent 36%),
+        linear-gradient(135deg, rgba(18,54,91,0.16), transparent 38%),
+        var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    /* ─── PHONE STAGE ─── */
+    .phone-stage {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: min(100%, 430px);
+      height: min(900px, calc(100vh - 56px));
+      min-height: 720px;
+      overflow: hidden;
+      border: 12px solid #171512;
+      border-radius: 46px;
+      background: linear-gradient(180deg, rgba(255,250,241,0.96), rgba(247,238,223,0.98)), var(--paper);
+      box-shadow: 0 28px 80px rgba(28,26,23,0.28), inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+
+    .phone-speaker {
+      position: absolute;
+      top: 11px; left: 50%;
+      z-index: 5;
+      width: 88px; height: 7px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #302d27;
+    }
+
+    .app-shell {
+      width: 100%; height: 100%;
+      overflow-y: auto;
+      padding: 34px 16px 96px;
+      scrollbar-width: thin;
+    }
+
+    /* ─── INTRO BAND ─── */
+    .intro-band {
+      display: grid;
+      gap: 10px;
+      padding: 10px 0 14px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-svg {
+      width: 52px; height: 52px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; clip-path: inset(50%);
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--teal);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h2 {
+      margin-bottom: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.55rem, 5vw, 2.6rem);
+      line-height: 1.0;
+      color: var(--navy);
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      line-height: 1.15;
+      color: var(--navy);
+    }
+
+    .intro-copy {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      line-height: 1.55;
+      text-transform: uppercase;
+      max-width: 280px;
+    }
+
+    /* ─── STEPPER / TAB BAR ─── */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 8;
+      padding: 10px 12px 14px;
+      border-top: 1px solid rgba(255,250,241,0.18);
+      background: linear-gradient(180deg, #12365b, #071b2e);
+    }
+
+    .step-pill {
+      display: grid;
+      min-height: 50px;
+      place-items: center;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: rgba(255,250,241,0.6);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 150ms;
+    }
+
+    .step-pill::before {
+      display: grid;
+      width: 26px; height: 26px;
+      margin-bottom: 4px;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      font-size: 0.6rem;
+      font-weight: 900;
+    }
+
+    .step-pill:nth-child(1)::before { content: "Q"; }
+    .step-pill:nth-child(2)::before { content: "P"; }
+    .step-pill:nth-child(3)::before { content: "C"; }
+    .step-pill:nth-child(4)::before { content: "✈"; }
+
+    .step-pill.is-active { color: var(--coral); }
+    .step-pill:disabled { color: rgba(255,250,241,0.3); cursor: default; }
+
+    /* ─── PANELS ─── */
+    .workspace { display: grid; gap: 10px; }
+
+    .panel { display: none; padding: 0; }
+    .panel.is-active { display: block; }
+
+    .section-head { margin-bottom: 18px; }
+
+    #photo .section-head {
+      min-height: 200px;
+      padding-top: 8px;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(125,183,214,0.25), transparent 20%),
+        linear-gradient(90deg, transparent 0 18px, rgba(18,54,91,0.14) 18px 19px, transparent 19px);
+    }
+
+    #photo .section-head h2 {
+      font-size: 2.9rem;
+      line-height: 0.95;
+      max-width: 280px;
+    }
+
+    .screen-copy {
+      max-width: 240px;
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      line-height: 1.6;
+      text-transform: uppercase;
+      margin-bottom: 0;
+    }
+
+    /* ─── PHOTO STEP ─── */
+    .control-stack { display: grid; gap: 12px; }
+
+    .photo-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #efe4d3;
+    }
+
+    .photo-stage.is-empty { display: none; }
+
+    .photo-stage img,
+    .photo-stage video {
+      width: 100%; height: 100%;
+      min-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .file-drop {
+      display: grid;
+      min-height: 136px;
+      place-items: center;
+      border: 2px dashed rgba(18,54,91,0.45);
+      border-radius: 16px;
+      background: rgba(255,250,241,0.5);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 150ms, background 150ms;
+    }
+
+    .file-drop:hover {
+      border-color: var(--coral);
+      background: rgba(207,76,58,0.05);
+    }
+
+    .file-drop span::before {
+      display: grid;
+      width: 52px; height: 52px;
+      margin: 0 auto 10px;
+      place-items: center;
+      border: 1.5px solid var(--navy);
+      border-radius: 50%;
+      content: "📷";
+      font-size: 1.2rem;
+    }
+
+    .file-drop input {
+      position: absolute;
+      width: 1px; height: 1px;
+      opacity: 0; pointer-events: none;
+    }
+
+    .field-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: -4px;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .primary-button, .secondary-button {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 0 18px;
+      border: 2px solid var(--ink);
+      font-weight: 800;
+      font-size: 0.88rem;
+      transition: transform 80ms, box-shadow 80ms;
+    }
+
+    .primary-button {
+      background: var(--coral);
+      color: #fffdf8;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .primary-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+    .secondary-button {
+      background: #fffdf8;
+      color: var(--navy);
+      box-shadow: none;
+    }
+
+    .secondary-button:disabled,
+    .primary-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ─── QUIZ ─── */
+    .quiz-progress {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-progress-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .quiz-progress-track {
+      overflow: hidden;
+      height: 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: #fffdf8;
+    }
+
+    .quiz-progress-track span {
+      display: block;
+      width: 0; height: 100%;
+      border-radius: inherit;
+      background: var(--coral);
+      transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .quiz-form { display: grid; gap: 10px; }
+
+    .question-block {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .question-block legend {
+      margin-bottom: 16px;
+      color: var(--navy);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.08;
+    }
+
+    .option-grid { display: grid; gap: 8px; }
+
+    .option-grid label {
+      display: grid;
+      grid-template-columns: 88px 1fr 24px;
+      gap: 10px;
+      align-items: start;
+      min-height: 108px;
+      overflow: hidden;
+      padding: 0 12px 0 0;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255,250,241,0.8);
+      color: var(--navy);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 120ms, background 120ms;
+    }
+
+    .option-grid label:hover { border-color: rgba(18,54,91,0.5); }
+
+    .option-grid label:has(input:checked) {
+      border-color: var(--navy);
+      background: #fffaf1;
+      box-shadow: inset 3px 0 0 var(--coral);
+    }
+
+    .option-grid input {
+      align-self: center;
+      justify-self: center;
+      order: 3;
+      accent-color: var(--coral);
+    }
+
+    .option-art {
+      display: block;
+      width: 88px;
+      height: 100%;
+      min-height: 108px;
+    }
+
+    .option-art-1 {
+      background:
+        linear-gradient(12deg, rgba(18,54,91,0.8) 0 24%, transparent 24%),
+        linear-gradient(155deg, rgba(207,76,58,0.72) 0 20%, transparent 20%),
+        linear-gradient(180deg, #f3c977, #9fc2cf);
+    }
+
+    .option-art-2 {
+      background:
+        radial-gradient(circle at 78% 64%, #fffaf1 0 16%, transparent 17%),
+        linear-gradient(135deg, #88b5bf 0 38%, #f3d39a 38% 60%, #b9503f 60%);
+    }
+
+    .option-art-3 {
+      background:
+        radial-gradient(circle at 35% 32%, rgba(255,250,241,0.8) 0 12%, transparent 13%),
+        linear-gradient(145deg, #12365b 0 28%, #e2b05b 28% 54%, #cf4c3a 54%);
+    }
+
+    .option-copy {
+      display: grid;
+      gap: 4px;
+      align-self: center;
+      padding: 12px 0;
+    }
+
+    .option-copy strong {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .option-copy span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .footer-actions { margin-top: 16px; }
+
+    /* ─── CARD STEP ─── */
+    .result-layout { display: grid; gap: 16px; }
+
+    .card-generation-stage {
+      display: grid;
+      width: 100%;
+      min-height: 440px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(55deg, transparent 0 36px, rgba(207,76,58,0.18) 36px 50px),
+        #fff3dc;
+      transition: background 300ms;
+    }
+
+    .card-generation-stage.is-complete,
+    .card-generation-stage.is-error { background: #fffaf1; }
+
+    .generation-loader {
+      display: grid;
+      width: min(80%, 320px);
+      justify-items: center;
+      gap: 10px;
+      padding: 24px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      background: rgba(255,250,241,0.96);
+      text-align: center;
+    }
+
+    .card-generation-stage.is-error .generation-loader { border-color: var(--coral); }
+
+    .generation-loader h3 { margin-bottom: 0; font-size: 1.2rem; }
+    .generation-loader p { margin-bottom: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid rgba(18,54,91,0.15);
+      border-top-color: var(--coral);
+      border-radius: 50%;
+      animation: spin 800ms linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #aiCardImage {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      background: #efe4d3;
+    }
+
+    .result-copy { display: grid; gap: 12px; }
+
+    #personaTitle {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--navy);
+    }
+
+    #personaDescription { color: var(--muted); line-height: 1.55; font-size: 0.9rem; }
+
+    .destination-list { display: grid; gap: 7px; }
+
+    .destination-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .destination-item span:last-child { color: var(--teal); font-family: 'DM Mono', monospace; }
+
+    .ai-card-panel {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    #aiCardStatus { margin-bottom: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+
+    /* ─── CANVAS (hidden utility) ─── */
+    canvas { display: none; }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 780px) {
+      .phone-stage { padding: 0; min-height: 100vh; }
+      .phone-frame { width: 100%; height: 100vh; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
+      .phone-speaker { display: none; }
+      .app-shell { padding: 14px 14px 100px; }
+    }
+
+    /* ─── STAMP DECORATION ─── */
+    .stamp-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255,255,255,0.6);
+    }
+
+    /* ─── AI card download area ─── */
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .provider-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-style: italic;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-stage">
+  <div class="phone-frame" aria-label="Mobile app preview">
+    <div class="phone-speaker" aria-hidden="true"></div>
+    <main class="app-shell">
+
+      <section class="intro-band" aria-labelledby="app-title">
+        <div class="brand-lockup">
+          <!-- Inline SVG logo: globe + plane motif -->
+          <svg class="brand-logo-svg" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="#12365b"/>
+            <ellipse cx="26" cy="26" rx="10" ry="24" stroke="#7db7d6" stroke-width="1.5" fill="none"/>
+            <ellipse cx="26" cy="26" rx="24" ry="24" stroke="#7db7d6" stroke-width="1.5" fill="none"/>
+            <line x1="2" y1="26" x2="50" y2="26" stroke="#7db7d6" stroke-width="1.5"/>
+            <line x1="5" y1="16" x2="47" y2="16" stroke="#7db7d6" stroke-width="1"/>
+            <line x1="5" y1="36" x2="47" y2="36" stroke="#7db7d6" stroke-width="1"/>
+            <path d="M30 20 L38 26 L30 32 L32 26 Z" fill="#cf4c3a"/>
+          </svg>
+          <div>
+            <p class="eyebrow">local prototype</p>
+            <p class="brand-name">TravelQuiz</p>
+          </div>
+        </div>
+        <p class="intro-copy">Take a selfie, answer a few travel questions, and get a shareable persona card.</p>
+        <div class="stamp-row">
+          <span class="stamp">✦ Jet Age Edition</span>
+          <span class="stamp">✈ 10 Questions</span>
+          <span class="stamp">◉ 6 Personas</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="TravelQuiz builder">
+        <div class="stepper" aria-label="Progress steps">
+          <button class="step-pill is-active" type="button" data-step-target="photo"><span>Quiz</span></button>
+          <button class="step-pill" type="button" data-step-target="quiz"><span>Persona</span></button>
+          <button class="step-pill" type="button" data-step-target="card"><span>Card</span></button>
+          <button class="step-pill" type="button" disabled><span>Passport</span></button>
+        </div>
+
+        <!-- STEP: PHOTO -->
+        <section class="panel is-active" id="photo" data-step="photo" aria-labelledby="photo-title">
+          <div class="section-head">
+            <p class="eyebrow">travelquiz</p>
+            <h2 id="photo-title">Find your travel persona.</h2>
+            <p class="screen-copy">Answer fun questions. Get your persona. See where you belong.</p>
+          </div>
+
+          <div class="control-stack">
+            <div class="photo-stage is-empty" id="photoStage">
+              <img id="photoPreview" src="" alt="Selected selfie preview">
+              <video id="cameraPreview" autoplay playsinline muted hidden></video>
+            </div>
+
+            <label class="file-drop">
+              <input id="photoInput" type="file" accept="image/*">
+              <span>Upload selfie <small style="display:block;font-size:0.7rem;font-weight:600;color:var(--muted);margin-top:2px;">or skip — demo avatar works fine</small></span>
+            </label>
+
+            <div class="button-row">
+              <button class="secondary-button" id="startCamera" type="button">Use camera</button>
+              <button class="secondary-button" id="capturePhoto" type="button" disabled>Capture</button>
+            </div>
+
+            <label class="field-label" for="visitedInput">Places you've already been</label>
+            <textarea id="visitedInput" rows="3" placeholder="Paris, Tokyo, Mexico City…"></textarea>
+
+            <button class="primary-button" type="button" data-next="quiz" style="width:100%">Continue →</button>
+          </div>
+        </section>
+
+        <!-- STEP: QUIZ -->
+        <section class="panel" id="quiz" data-step="quiz" aria-labelledby="quiz-title">
+          <div class="section-head">
+            <p class="eyebrow">answer honestly</p>
+            <h2 id="quiz-title">Choose your trip move.</h2>
+          </div>
+
+          <div class="quiz-progress" aria-live="polite">
+            <span class="quiz-progress-label" id="quizProgressText">Question 1 of 10</span>
+            <div class="quiz-progress-track">
+              <span id="quizProgressBar"></span>
+            </div>
+          </div>
+
+          <form id="quizForm" class="quiz-form"></form>
+
+          <div class="button-row footer-actions">
+            <button class="secondary-button" type="button" id="quizBack">Back</button>
+            <button class="primary-button" type="button" id="quizNext">Next</button>
+            <button class="primary-button" type="button" id="generateCard" hidden>Generate card ✦</button>
+          </div>
+        </section>
+
+        <!-- STEP: CARD -->
+        <section class="panel" id="card" data-step="card" aria-labelledby="card-title">
+          <div class="section-head">
+            <p class="eyebrow">trading card</p>
+            <h2 id="card-title">Your TravelQuiz persona</h2>
+          </div>
+
+          <div class="result-layout">
+            <div class="card-generation-stage" id="cardGenerationStage" aria-live="polite">
+              <div class="generation-loader" id="generationLoader">
+                <span class="spinner" aria-hidden="true"></span>
+                <p class="eyebrow">creating card</p>
+                <h3>Illustrating your Traveler Trading Card</h3>
+                <p>Turning your selfie and travel persona into a Jet Age collectible.</p>
+              </div>
+              <img id="aiCardImage" alt="AI-generated Traveler Trading Card" hidden>
+            </div>
+
+            <canvas id="cardCanvas" width="900" height="1260" aria-hidden="true" hidden></canvas>
+
+            <div class="result-copy">
+              <h3 id="personaTitle">Ready when you are</h3>
+              <p id="personaDescription">Finish the quiz to generate your card.</p>
+              <div class="destination-list" id="destinationList" aria-label="Recommended places"></div>
+
+              <div class="ai-card-panel">
+                <div>
+                  <p class="eyebrow">illustrated card</p>
+                  <p id="aiCardStatus">Finish the quiz to generate a Jet Age illustrated card from your selfie.</p>
+                  <p class="provider-note" id="providerNote"></p>
+                </div>
+                <button class="primary-button" type="button" id="generateAiCard">Regenerate AI card</button>
+              </div>
+
+              <div class="button-row">
+                <button class="secondary-button" type="button" data-prev="quiz">Retake</button>
+                <button class="primary-button" type="button" id="downloadCard" disabled>Download</button>
+                <button class="secondary-button" type="button" id="shareCard" disabled>Share</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+const state = {
+  currentStep: "photo",
+  imageSrc: null,
+  stream: null,
+  result: null,
+  aiImageSrc: null,
+  quizIndex: 0,
+  answers: []
+};
+
+const axes = ["pace", "taste", "planning", "social", "style", "novelty"];
+const appShell = document.querySelector(".app-shell");
+
+// ─────────────────────────────────────────────
+//  QUIZ DATA
+// ─────────────────────────────────────────────
+const questions = [
+  {
+    prompt: "Your friend says, \"We have one free morning.\" Which plan do you pick?",
+    answers: [
+      { title: "Market run", text: "Wake up early for the famous market before it gets crowded.", scores: { pace: 2, planning: 1, taste: 1 } },
+      { title: "Slow coffee", text: "Sleep in, get a real coffee, and wander until something looks good.", scores: { pace: -1, planning: -1, novelty: 1 } },
+      { title: "View first", text: "Head straight to the highest viewpoint and orient the whole trip from there.", scores: { pace: 1, novelty: 1, style: 1 } }
+    ]
+  },
+  {
+    prompt: "The hotel room is not ready for two hours. What are you doing?",
+    answers: [
+      { title: "Lunch sprint", text: "Changing in the lobby bathroom and heading straight to lunch.", scores: { pace: 2, style: 1, taste: 1 } },
+      { title: "Soft landing", text: "Parking yourself somewhere calm until check-in is painless.", scores: { pace: -2, planning: 1, style: -1 } },
+      { title: "Neighborhood scout", text: "Dropping bags and walking the blocks around the hotel to find your bearings.", scores: { novelty: 1, planning: 1, pace: 1 } }
+    ]
+  },
+  {
+    prompt: "Would you rather be remembered for:",
+    answers: [
+      { title: "Dinner legend", text: "Finding the tiny restaurant everyone talks about for months.", scores: { taste: 2, social: 1, novelty: 1 } },
+      { title: "Golden hour", text: "Getting the group to the viewpoint exactly at golden hour.", scores: { planning: 2, style: 1, social: 1 } },
+      { title: "The wildcard", text: "Convincing everyone to follow a weird sign and discovering the best part of the day.", scores: { novelty: 2, social: 1, planning: -1 } }
+    ]
+  },
+  {
+    prompt: "Your suitcase has room for one extra thing:",
+    answers: [
+      { title: "Statement look", text: "The outfit that only works if the trip becomes iconic.", scores: { style: 2, novelty: 1 } },
+      { title: "Real shoes", text: "The shoes that let you walk twelve miles without thinking.", scores: { pace: 2, planning: 1, style: -1 } },
+      { title: "Tiny camera", text: "The little camera or notebook that makes the whole trip feel documented.", scores: { style: 1, taste: 1, social: 1 } }
+    ]
+  },
+  {
+    prompt: "You land in Tokyo tired but excited. Would you rather:",
+    answers: [
+      { title: "Ramen now", text: "Go straight to a late-night ramen counter with your bags still dusty.", scores: { pace: 2, taste: 1, novelty: 1 } },
+      { title: "Reset ritual", text: "Take the train to the hotel, shower, unpack, and reset.", scores: { planning: 2, pace: -1, style: 1 } },
+      { title: "One drink", text: "Find a quiet hotel bar, order one beautiful drink, and let the city arrive slowly.", scores: { taste: 2, style: 1, pace: -1 } }
+    ]
+  },
+  {
+    prompt: "The group chat is stuck deciding dinner. You:",
+    answers: [
+      { title: "The planner", text: "Send three researched options with distance, vibe, and reservation links.", scores: { planning: 2, taste: 1, social: 1 } },
+      { title: "The closer", text: "Pick the nearest busy place and make everyone stop debating.", scores: { social: 2, pace: 1, planning: -1 } },
+      { title: "The insider", text: "Ask the bartender, driver, or shop owner where they would actually go.", scores: { novelty: 1, taste: 2, social: 1 } }
+    ]
+  },
+  {
+    prompt: "Would you rather spend the afternoon:",
+    answers: [
+      { title: "Museum mood", text: "At a museum, then a perfect drink somewhere with old-world lighting.", scores: { taste: 2, style: 1, pace: -1 } },
+      { title: "Transit drift", text: "On a ferry, tram, or bus just to see where the city opens up.", scores: { novelty: 2, pace: 1, planning: -1 } },
+      { title: "Shopping street", text: "Finding local shops, trying things on, and building the evening around one great purchase.", scores: { style: 2, social: 1, taste: 1 } }
+    ]
+  },
+  {
+    prompt: "The weather ruins the big plan. Your backup is:",
+    answers: [
+      { title: "Cozy circuit", text: "A bookstore, cafe, gallery, and long dinner.", scores: { taste: 2, pace: -1, planning: 1 } },
+      { title: "Plan survives", text: "Raincoat on, original plan intact, no refunds needed.", scores: { planning: 2, pace: 1, novelty: -1 } },
+      { title: "Hotel day", text: "Room service, bath, lobby people-watching, and dressing up for dinner anyway.", scores: { style: 2, pace: -2, taste: 1 } }
+    ]
+  },
+  {
+    prompt: "What is the photo you secretly want?",
+    answers: [
+      { title: "Main character", text: "You looking composed in front of a hotel, station, or perfect corner table.", scores: { style: 2, taste: 1 } },
+      { title: "Group chaos", text: "Everyone laughing mid-chaos because the day got weird in a good way.", scores: { social: 2, novelty: 1 } },
+      { title: "Quiet proof", text: "A small detail no one else noticed: ticket stub, table light, strange little doorway.", scores: { novelty: 1, social: -1, taste: 1 } }
+    ]
+  },
+  {
+    prompt: "The trip is almost over. What makes it feel successful?",
+    answers: [
+      { title: "Best version", text: "You nailed the best meals, best neighborhood, and best version of the city.", scores: { taste: 2, planning: 1, novelty: -1 } },
+      { title: "Unplanned story", text: "You came back with a story nobody could have planned in advance.", scores: { novelty: 2, social: 1, planning: -1 } },
+      { title: "Everyone bonded", text: "The group feels closer, the jokes got better, and people are already planning the next one.", scores: { social: 2, pace: 1, planning: 1 } }
+    ]
+  }
+];
+
+const destinations = [
+  { name: "Lisbon", region: "Portugal", scores: { pace: 1, taste: 2, planning: 0, social: 1, style: 1, novelty: 0 } },
+  { name: "Kyoto", region: "Japan", scores: { pace: 1, taste: 1, planning: 2, social: -1, style: 2, novelty: 1 } },
+  { name: "Mexico City", region: "Mexico", scores: { pace: 1, taste: 2, planning: 0, social: 2, style: 1, novelty: 1 } },
+  { name: "Reykjavik", region: "Iceland", scores: { pace: 2, taste: 0, planning: 1, social: -1, style: -1, novelty: 2 } },
+  { name: "Marrakesh", region: "Morocco", scores: { pace: 0, taste: 1, planning: -1, social: 1, style: 2, novelty: 2 } },
+  { name: "Copenhagen", region: "Denmark", scores: { pace: 0, taste: 2, planning: 2, social: 0, style: 2, novelty: -1 } },
+  { name: "Buenos Aires", region: "Argentina", scores: { pace: -1, taste: 2, planning: -1, social: 2, style: 1, novelty: 1 } },
+  { name: "Vancouver Island", region: "Canada", scores: { pace: 1, taste: 0, planning: 1, social: -1, style: -1, novelty: 1 } }
+];
+
+const cardStyles = [
+  { name: "Jet Age Society", bg: "#fff3dc", accent: "#cf4c3a", secondary: "#12365b" },
+  { name: "Air Mail Moderne", bg: "#f8e7a8", accent: "#cf4c3a", secondary: "#12365b" },
+  { name: "Grand Hotel Issue", bg: "#ead7c1", accent: "#9f3b32", secondary: "#285d72" }
+];
+
+const personaRules = [
+  {
+    title: "The Sunrise Cartographer",
+    test: s => s.pace > 1 && s.planning > 1,
+    description: "You make the day feel bigger by starting early, mapping the magic, and still leaving space for a scenic detour."
+  },
+  {
+    title: "The Reservation Whisperer",
+    test: s => s.taste > 2 && s.social > 0,
+    description: "You somehow know where everyone should eat before anyone else has opened the map."
+  },
+  {
+    title: "The Outfit-First Explorer",
+    test: s => s.style > 2 && s.planning <= 0,
+    description: "The location is important, yes, but the look has already joined the group chat."
+  },
+  {
+    title: "The Side-Quest Romantic",
+    test: s => s.novelty > 2 && s.planning < 1,
+    description: "You follow the weird staircase, the handwritten sign, and the rumor of a better view."
+  },
+  {
+    title: "The Soft-Landing Minimalist",
+    test: s => s.style < 0 && s.social < 0,
+    description: "You travel light, notice everything, and do not need a crowd to have a cinematic day."
+  },
+  {
+    title: "The Group Chat Catalyst",
+    test: s => s.social > 2,
+    description: "You turn a loose plan into a shared story — usually with three people saying they're so glad you suggested it."
+  }
+];
+
+// ─────────────────────────────────────────────
+//  DOM REFS
+// ─────────────────────────────────────────────
+const quizForm        = document.querySelector("#quizForm");
+const quizProgressText= document.querySelector("#quizProgressText");
+const quizProgressBar = document.querySelector("#quizProgressBar");
+const quizBack        = document.querySelector("#quizBack");
+const quizNext        = document.querySelector("#quizNext");
+const generateCardBtn = document.querySelector("#generateCard");
+const photoInput      = document.querySelector("#photoInput");
+const photoStage      = document.querySelector("#photoStage");
+const photoPreview    = document.querySelector("#photoPreview");
+const cameraPreview   = document.querySelector("#cameraPreview");
+const startCamera     = document.querySelector("#startCamera");
+const capturePhoto    = document.querySelector("#capturePhoto");
+const visitedInput    = document.querySelector("#visitedInput");
+const cardCanvas      = document.querySelector("#cardCanvas");
+const personaTitle    = document.querySelector("#personaTitle");
+const personaDesc     = document.querySelector("#personaDescription");
+const destinationList = document.querySelector("#destinationList");
+const aiCardStatus    = document.querySelector("#aiCardStatus");
+const aiCardImage     = document.querySelector("#aiCardImage");
+const cardStage       = document.querySelector("#cardGenerationStage");
+const generationLoader= document.querySelector("#generationLoader");
+const generateAiBtn   = document.querySelector("#generateAiCard");
+const downloadBtn     = document.querySelector("#downloadCard");
+const shareBtn        = document.querySelector("#shareCard");
+const providerNote    = document.querySelector("#providerNote");
+
+// ─────────────────────────────────────────────
+//  QUIZ RENDER
+// ─────────────────────────────────────────────
+function renderQuiz() {
+  const q = questions[state.quizIndex];
+  const selected = state.answers[state.quizIndex] ?? 0;
+  const progress = ((state.quizIndex + 1) / questions.length) * 100;
+
+  quizProgressText.textContent = `Question ${state.quizIndex + 1} of ${questions.length}`;
+  quizProgressBar.style.width = `${progress}%`;
+  quizBack.textContent = state.quizIndex === 0 ? "Back" : "Previous";
+  quizNext.hidden = state.quizIndex === questions.length - 1;
+  generateCardBtn.hidden = state.quizIndex !== questions.length - 1;
+
+  const answerHtml = q.answers.map((a, i) => `
+    <label>
+      <input type="radio" name="q-${state.quizIndex}" value="${i}" ${i === selected ? "checked" : ""}>
+      <span class="option-art option-art-${i + 1}" aria-hidden="true"></span>
+      <span class="option-copy">
+        <strong>${a.title}</strong>
+        <span>${a.text}</span>
+      </span>
+    </label>
+  `).join("");
+
+  quizForm.innerHTML = `
+    <fieldset class="question-block">
+      <legend>${q.prompt}</legend>
+      <div class="option-grid">${answerHtml}</div>
+    </fieldset>
+  `;
+}
+
+// ─────────────────────────────────────────────
+//  STEP NAVIGATION
+// ─────────────────────────────────────────────
+function setStep(step) {
+  state.currentStep = step;
+  document.querySelectorAll("[data-step]").forEach(p => p.classList.toggle("is-active", p.dataset.step === step));
+  document.querySelectorAll("[data-step-target]").forEach(b => b.classList.toggle("is-active", b.dataset.stepTarget === step));
+  if (step === "quiz") renderQuiz();
+  appShell.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ─────────────────────────────────────────────
+//  PHOTO HANDLING
+// ─────────────────────────────────────────────
+function readPhoto(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    state.imageSrc = reader.result;
+    photoPreview.src = state.imageSrc;
+    photoStage.classList.remove("is-empty");
+    photoPreview.hidden = false;
+    cameraPreview.hidden = true;
+  });
+  reader.readAsDataURL(file);
+}
+
+async function enableCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    alert("Camera not available. Upload a photo instead.");
+    return;
+  }
+  state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+  photoStage.classList.remove("is-empty");
+  cameraPreview.srcObject = state.stream;
+  cameraPreview.hidden = false;
+  photoPreview.hidden = true;
+  capturePhoto.disabled = false;
+}
+
+function captureCurrentFrame() {
+  const c = document.createElement("canvas");
+  c.width = cameraPreview.videoWidth || 900;
+  c.height = cameraPreview.videoHeight || 900;
+  c.getContext("2d").drawImage(cameraPreview, 0, 0, c.width, c.height);
+  state.imageSrc = c.toDataURL("image/png");
+  photoPreview.src = state.imageSrc;
+  photoStage.classList.remove("is-empty");
+  photoPreview.hidden = false;
+  cameraPreview.hidden = true;
+  state.stream?.getTracks().forEach(t => t.stop());
+  state.stream = null;
+  capturePhoto.disabled = true;
+}
+
+// ─────────────────────────────────────────────
+//  QUIZ LOGIC
+// ─────────────────────────────────────────────
+function saveCurrentAnswer() {
+  const sel = quizForm.querySelector(`input[name="q-${state.quizIndex}"]:checked`);
+  state.answers[state.quizIndex] = Number(sel?.value || 0);
+}
+
+function moveQuiz(delta) {
+  saveCurrentAnswer();
+  const next = state.quizIndex + delta;
+  if (next < 0) { setStep("photo"); return; }
+  state.quizIndex = Math.min(questions.length - 1, next);
+  renderQuiz();
+  appShell.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function scoreQuiz() {
+  const score = Object.fromEntries(axes.map(a => [a, 0]));
+  questions.forEach((q, qi) => {
+    const a = q.answers[state.answers[qi] ?? 0];
+    Object.entries(a.scores).forEach(([ax, v]) => { score[ax] += v; });
+  });
+  return score;
+}
+
+function choosePersona(score) {
+  return personaRules.find(r => r.test(score)) || {
+    title: "The Postcard Plot-Twister",
+    description: "Balanced enough to fit many trips, opinionated enough to make each one unmistakably yours."
+  };
+}
+
+function parseVisitedPlaces() {
+  return visitedInput.value.split(/[,;\n]/).map(p => p.trim().toLowerCase()).filter(Boolean);
+}
+
+function destinationMatches(score) {
+  const visited = parseVisitedPlaces();
+  return destinations
+    .filter(d => !visited.some(v => d.name.toLowerCase().includes(v)))
+    .map(d => {
+      const diff = axes.reduce((t, a) => t + Math.abs(score[a] - d.scores[a]), 0);
+      return { ...d, match: Math.max(72, 98 - diff * 3) };
+    })
+    .sort((a, b) => b.match - a.match)
+    .slice(0, 3);
+}
+
+function strongestAxes(score) {
+  return [...axes].sort((a, b) => Math.abs(score[b]) - Math.abs(score[a])).slice(0, 3);
+}
+
+// ─────────────────────────────────────────────
+//  CANVAS CARD RENDER (fallback / download base)
+// ─────────────────────────────────────────────
+function loadImage(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.addEventListener("load", () => resolve(img));
+    img.src = src;
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawWrappedText(ctx, text, x, y, maxW, lh, maxLines = 3) {
+  const words = text.split(" ");
+  const lines = [];
+  let line = "";
+  words.forEach(w => {
+    const test = `${line}${w} `;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line.trim()); line = `${w} `; }
+    else { line = test; }
+  });
+  lines.push(line.trim());
+  lines.slice(0, maxLines).forEach((l, i) => ctx.fillText(l, x, y + i * lh));
+}
+
+async function sourceImageAsPngDataUrl() {
+  const src = state.imageSrc || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect width='400' height='600' fill='%23efe4d3'/%3E%3Ccircle cx='200' cy='200' r='80' fill='%23d9cbb6'/%3E%3Crect x='120' y='310' width='160' height='200' rx='20' fill='%23d9cbb6'/%3E%3C/svg%3E";
+  const img = await loadImage(src);
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 1536;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff3dc";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const scale = Math.min(860 / img.width, 1040 / img.height);
+  const dw = Math.round(img.width * scale);
+  const dh = Math.round(img.height * scale);
+  const x = Math.round((c.width - dw) / 2);
+  ctx.drawImage(img, x, 160, dw, dh);
+  ctx.strokeStyle = "#12365b";
+  ctx.lineWidth = 18;
+  ctx.strokeRect(52, 52, c.width - 104, c.height - 104);
+  return c.toDataURL("image/png");
+}
+
+async function renderCanvasCard(result) {
+  const ctx = cardCanvas.getContext("2d");
+  const s = result.style;
+  const img = await loadImage(state.imageSrc || "");
+  const W = cardCanvas.width, H = cardCanvas.height;
+
+  ctx.fillStyle = s.bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = s.accent; ctx.lineWidth = 18;
+  for (let x = -W; x < W * 2; x += 110) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + W, H); ctx.stroke();
+  }
+
+  ctx.fillStyle = "#fffaf1";
+  drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 28); ctx.fill();
+  ctx.strokeStyle = "#1c1a17"; ctx.lineWidth = 8; ctx.stroke();
+
+  if (img.src) {
+    ctx.save();
+    drawRoundedRect(ctx, 96, 140, W - 192, 520, 24); ctx.clip();
+    const ir = img.width / img.height;
+    const br = (W - 192) / 520;
+    let dw = W - 192, dh = 520;
+    if (ir > br) dw = dh * ir; else dh = dw / ir;
+    ctx.drawImage(img, 96 - (dw - (W - 192)) / 2, 140 - (dh - 520) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = s.secondary; ctx.fillRect(96, 92, W - 192, 66);
+  ctx.fillStyle = "#fffaf1"; ctx.font = "900 36px system-ui,sans-serif";
+  ctx.fillText("TRAVELQUIZ", 126, 137);
+
+  ctx.fillStyle = "#1c1a17"; ctx.font = "900 58px system-ui,sans-serif";
+  drawWrappedText(ctx, result.persona.title, 96, 748, W - 192, 60, 2);
+
+  ctx.font = "500 27px system-ui,sans-serif"; ctx.fillStyle = "#5f554b";
+  drawWrappedText(ctx, result.persona.description, 96, 850, W - 192, 36, 3);
+
+  const traits = strongestAxes(result.score);
+  ctx.font = "900 25px system-ui,sans-serif"; ctx.fillStyle = "#1c1a17";
+  ctx.fillText("Top traits", 96, 986);
+  traits.forEach((ax, i) => {
+    const y = 1024 + i * 52;
+    const v = Math.min(100, 50 + result.score[ax] * 10);
+    ctx.fillStyle = "#1c1a17"; ctx.font = "800 24px system-ui,sans-serif";
+    ctx.fillText(ax.toUpperCase(), 96, y);
+    ctx.fillStyle = "#eadcc7"; ctx.fillRect(286, y - 24, 440, 22);
+    ctx.fillStyle = i === 0 ? s.accent : s.secondary;
+    ctx.fillRect(286, y - 24, 440 * (v / 100), 22);
+  });
+
+  ctx.fillStyle = s.accent;
+  drawRoundedRect(ctx, 536, 1046, 268, 100, 18); ctx.fill();
+  ctx.strokeStyle = "#1c1a17"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = "#fffaf1"; ctx.font = "900 24px system-ui,sans-serif";
+  ctx.fillText("NEXT STAMPS", 562, 1082);
+  result.places.slice(0, 2).forEach((p, i) => {
+    ctx.font = "800 22px system-ui,sans-serif";
+    ctx.fillText(p.name, 562, 1115 + i * 24);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  CARD GENERATION STATE
+// ─────────────────────────────────────────────
+function setCardState(status, message) {
+  cardStage.classList.toggle("is-loading", status === "loading");
+  cardStage.classList.toggle("is-complete", status === "complete");
+  cardStage.classList.toggle("is-error", status === "error");
+  generationLoader.hidden = status === "complete";
+  aiCardImage.hidden = status !== "complete";
+  generateAiBtn.disabled = status === "loading";
+  downloadBtn.disabled = status !== "complete";
+  shareBtn.disabled = status !== "complete";
+  aiCardStatus.textContent = message;
+}
+
+// ─────────────────────────────────────────────
+//  PROMPT BUILDER
+// ─────────────────────────────────────────────
+const CARD_PROMPT_BASE = `Create a collectible "Traveler Trading Card" featuring the uploaded person as the central character, transforming them into an idealized 1950s-1960s Jet Age travel archetype. The card should feel like a rare artifact from the golden age of international travel: sophisticated, worldly, aspirational, and graphically elegant.
+
+Use the uploaded photo to preserve the person's recognizable facial structure, hair, age, and overall identity while stylizing them into a beautifully illustrated midcentury travel character.
+
+Overall style: 1950s-1960s Jet Age illustration aesthetic, midcentury airline advertising influence, vintage Pan Am / TWA / SAS poster sensibility, Swiss-modernist layout systems, gouache, ink, airbrush, warm paper tones, restrained luxury palettes.
+
+The final composition should resemble a premium vertical collectible card with a large illustrated hero portrait, archetype title prominently displayed, card number or classification markers, small travel graphics and iconography, traits/specifications area, destination references, route lines, globes, stars, or airline-era symbols, and carefully designed typography hierarchy.
+
+Mood: aspirational, elegant, nostalgic, cosmopolitan, intelligent, collected, and slightly mythologized.`;
+
+function buildPrompt(result) {
+  const places = result.places.map(p => `${p.name}, ${p.region}`).join("; ");
+  const traits = axes.map(a => `${a}: ${result.score[a]}`).join(", ");
+  return `${CARD_PROMPT_BASE}
+
+Travel personality / archetype: ${result.persona.title}
+Archetype description: ${result.persona.description}
+Recommended destinations: ${places}
+Travel traits and scores: ${traits}
+Card style direction: ${result.style.name}
+
+Render the title text exactly as: ${result.persona.title}
+Render the brand text as: TRAVELQUIZ
+Use vertical trading card composition suitable for sharing as a phone image.`;
+}
+
+// ─────────────────────────────────────────────
+//  AI CARD GENERATION
+// ─────────────────────────────────────────────
+async function generateAiCardImage() {
+  if (!state.result) return;
+
+  state.aiImageSrc = null;
+  aiCardImage.hidden = true;
+  aiCardImage.removeAttribute("src");
+  setCardState("loading", "Building the Jet Age card prompt and sending to the image service…");
+
+  try {
+    const imgDataUrl = await sourceImageAsPngDataUrl();
+    const response = await fetch("/api/generate-traveler-card", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageDataUrl: imgDataUrl,
+        prompt: buildPrompt(state.result),
+        persona: state.result.persona.title,
+        destinations: state.result.places.map(p => p.name)
+      })
+    });
+
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "Image generation failed.");
+
+    state.aiImageSrc = payload.imageDataUrl;
+    aiCardImage.src = state.aiImageSrc;
+    setCardState("complete", `Illustrated card generated with ${payload.provider || "the image provider"}.`);
+  } catch (err) {
+    // Fallback: render canvas card and use it
+    if (state.result) {
+      try {
+        await renderCanvasCard(state.result);
+        state.aiImageSrc = cardCanvas.toDataURL("image/png");
+        aiCardImage.src = state.aiImageSrc;
+        setCardState("complete", "Canvas card ready. To get an AI-illustrated card, run this locally with an API key (see README).");
+        providerNote.textContent = "AI image generation requires running the Node server with OPENAI_API_KEY or XAI_API_KEY set.";
+      } catch {
+        setCardState("error", `${err.message} — set up a local server with an API key to generate AI cards.`);
+        providerNote.textContent = "See README for setup instructions.";
+      }
+    } else {
+      setCardState("error", err.message);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+//  GENERATE RESULT
+// ─────────────────────────────────────────────
+async function generateResult() {
+  saveCurrentAnswer();
+  const score = scoreQuiz();
+  const persona = choosePersona(score);
+  const places = destinationMatches(score);
+  const styleSum = Math.abs(Object.values(score).reduce((s, v) => s + v, 0));
+  const style = cardStyles[styleSum % cardStyles.length];
+  state.result = { score, persona, places, style };
+  state.aiImageSrc = null;
+
+  personaTitle.textContent = persona.title;
+  personaDesc.textContent = persona.description;
+  destinationList.innerHTML = places.map(p => `
+    <div class="destination-item">
+      <span>${p.name}, ${p.region}</span>
+      <span>${p.match}%</span>
+    </div>
+  `).join("");
+
+  setStep("card");
+  await generateAiCardImage();
+}
+
+// ─────────────────────────────────────────────
+//  DOWNLOAD / SHARE
+// ─────────────────────────────────────────────
+function downloadCard() {
+  if (!state.aiImageSrc) { aiCardStatus.textContent = "Card still generating…"; return; }
+  const a = document.createElement("a");
+  a.href = state.aiImageSrc;
+  a.download = "travelquiz-card.png";
+  a.click();
+}
+
+async function shareCard() {
+  if (!state.aiImageSrc) { aiCardStatus.textContent = "Card still generating…"; return; }
+  const msg = `I got "${state.result?.persona.title || "a travel persona"}" on TravelQuiz. Try it: ${location.href}`;
+  if (navigator.share) {
+    await navigator.share({ title: "TravelQuiz", text: msg, url: location.href });
+    return;
+  }
+  location.href = `sms:?&body=${encodeURIComponent(msg)}`;
+}
+
+// ─────────────────────────────────────────────
+//  EVENT LISTENERS
+// ─────────────────────────────────────────────
+document.addEventListener("click", e => {
+  const next = e.target.closest("[data-next]")?.dataset.next;
+  const prev = e.target.closest("[data-prev]")?.dataset.prev;
+  const target = e.target.closest("[data-step-target]")?.dataset.stepTarget;
+  if (next) setStep(next);
+  if (prev) setStep(prev);
+  if (target) setStep(target);
+});
+
+quizForm.addEventListener("change", saveCurrentAnswer);
+quizBack.addEventListener("click", () => moveQuiz(-1));
+quizNext.addEventListener("click", () => moveQuiz(1));
+generateCardBtn.addEventListener("click", generateResult);
+photoInput.addEventListener("change", e => readPhoto(e.target.files[0]));
+startCamera.addEventListener("click", () => enableCamera().catch(() => alert("Camera blocked. Upload a photo instead.")));
+capturePhoto.addEventListener("click", captureCurrentFrame);
+generateAiBtn.addEventListener("click", generateAiCardImage);
+downloadBtn.addEventListener("click", downloadCard);
+shareBtn.addEventListener("click", () => shareCard().catch(() => {}));
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+renderQuiz();
+setCardState("error", "Finish the quiz to generate your Jet Age illustrated card.");
+</script>
+</body>
+</html>
