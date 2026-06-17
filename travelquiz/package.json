@@ -1,0 +1,12 @@
+{
+  "name": "travelquiz-vanilla-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TravelQuiz — mobile-first travel personality app with Jet Age illustrated trading cards",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
