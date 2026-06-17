@@ -12,7 +12,7 @@ interface WorldMapBarProps {
 }
 
 // Mario / Smash-style world map that doubles as the progress bar.
-// A small avatar token hops along a dashed path between 5 flag nodes.
+// A small avatar token hops along the path between 5 flag nodes.
 export default function WorldMapBar({
   currentIndex,
   muted,
@@ -20,32 +20,45 @@ export default function WorldMapBar({
   onRestart,
 }: WorldMapBarProps) {
   const n = WORLDS.length;
-  // token horizontal position as a % across the node centers
-  const tokenLeft = `${((currentIndex - 1) / (n - 1)) * 100}%`;
-  const progressPct = (currentIndex / n) * 100;
+  const accent = WORLDS[currentIndex - 1].accent;
+  // fraction (0..1) of progress across the node centers
+  const fraction = (currentIndex - 1) / (n - 1);
+  // nodes are 32px wide inside 12px padding → centers sit 28px from each edge
+  const fillWidth = `calc((100% - 56px) * ${fraction})`;
+  const tokenLeft = `calc((100% - 56px) * ${fraction} + 28px)`;
 
   return (
     <div className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-5">
-      <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-3xl border border-line bg-white/85 px-3 py-2.5 shadow-[0_18px_45px_-30px_rgba(15,15,30,0.5)] backdrop-blur sm:px-5 sm:py-3">
-        <div className="hidden shrink-0 sm:block">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-muted">
-            World
-          </div>
-          <div className="font-display text-lg font-bold leading-none text-ink">
+      <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-3xl border border-line bg-white/95 px-3 py-3 shadow-[0_18px_45px_-25px_rgba(15,15,30,0.55)] backdrop-blur sm:gap-4 sm:px-5">
+        {/* World counter */}
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className="grid h-9 w-9 place-items-center rounded-xl font-display text-base font-bold text-white"
+            style={{ background: accent }}
+          >
             {currentIndex}
-            <span className="text-muted">/{n}</span>
+          </span>
+          <div className="leading-none">
+            <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+              World
+            </div>
+            <div className="font-display text-sm font-bold text-ink">
+              {currentIndex}
+              <span className="text-muted"> / {n}</span>
+            </div>
           </div>
         </div>
 
         {/* map track */}
-        <div className="relative flex-1 px-2">
-          {/* base path */}
-          <div className="absolute left-2 right-2 top-1/2 h-1 -translate-y-1/2 rounded-full border-t-2 border-dashed border-line" />
-          {/* filled path */}
+        <div className="relative flex-1 px-3">
+          {/* base track */}
+          <div className="absolute left-7 right-7 top-1/2 h-2 -translate-y-1/2 rounded-full bg-[#ececf3]" />
+          {/* filled track */}
           <motion.div
-            className="absolute left-2 top-1/2 h-1 -translate-y-1/2 rounded-full"
-            style={{ background: WORLDS[currentIndex - 1].accent }}
-            animate={{ width: `calc(${progressPct}% - 16px)` }}
+            className="absolute left-7 top-1/2 h-2 -translate-y-1/2 rounded-full"
+            style={{ background: accent, boxShadow: `0 0 10px ${accent}66` }}
+            initial={false}
+            animate={{ width: fillWidth }}
             transition={{ type: "spring", stiffness: 120, damping: 20 }}
           />
           {/* nodes */}
@@ -56,11 +69,11 @@ export default function WorldMapBar({
               return (
                 <div
                   key={w.id}
-                  className="grid h-7 w-7 place-items-center rounded-full border-2 bg-white text-[11px] transition-colors"
+                  className="grid h-8 w-8 place-items-center rounded-full border-2 bg-white text-[12px] font-bold shadow-sm transition-colors"
                   style={{
-                    borderColor: done || active ? w.accent : "#e3e3ec",
-                    color: done || active ? w.accent : "#b8b8c6",
-                    background: active ? `${w.accent}1a` : "#fff",
+                    borderColor: done || active ? w.accent : "#dcdce6",
+                    color: done || active ? w.accent : "#b3b3c2",
+                    background: active ? `${w.accent}1f` : "#fff",
                   }}
                   title={`World ${w.index}: ${w.name}`}
                 >
@@ -71,7 +84,7 @@ export default function WorldMapBar({
           </div>
           {/* hopping avatar token */}
           <motion.div
-            className="absolute -top-5 z-10"
+            className="absolute -top-6 z-10"
             initial={false}
             animate={{ left: tokenLeft }}
             transition={{ type: "spring", stiffness: 160, damping: 16 }}
@@ -79,16 +92,17 @@ export default function WorldMapBar({
           >
             <motion.div
               key={currentIndex}
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 0.45 }}
-              className="grid h-6 w-6 place-items-center rounded-full text-sm shadow"
-              style={{ background: WORLDS[currentIndex - 1].accent }}
+              animate={{ y: [0, -12, 0] }}
+              transition={{ duration: 0.5 }}
+              className="grid h-7 w-7 place-items-center rounded-full text-sm shadow-md ring-2 ring-white"
+              style={{ background: accent }}
             >
-              <span className="text-[11px]">🧗‍♀️</span>
+              <span className="text-[12px]">🧗‍♀️</span>
             </motion.div>
           </motion.div>
         </div>
 
+        {/* controls */}
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
@@ -97,7 +111,7 @@ export default function WorldMapBar({
               onToggleMute();
             }}
             aria-label={muted ? "Unmute" : "Mute"}
-            className="grid h-8 w-8 place-items-center rounded-xl border border-line bg-white text-sm text-muted transition hover:text-ink"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white text-sm text-muted transition hover:text-ink"
           >
             {muted ? "🔇" : "🔊"}
           </button>
@@ -105,7 +119,7 @@ export default function WorldMapBar({
             type="button"
             onClick={onRestart}
             aria-label="Restart"
-            className="grid h-8 w-8 place-items-center rounded-xl border border-line bg-white text-sm text-muted transition hover:text-ink"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-white text-sm text-muted transition hover:text-ink"
           >
             ↺
           </button>
