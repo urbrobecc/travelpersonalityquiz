@@ -1387,6 +1387,14 @@ function setCardState(status, message) {
   aiCardStatus.textContent = message;
 }
 
+async function completeWithCanvasCard(message) {
+  if (!state.result) return;
+  await renderCanvasCard(state.result);
+  state.aiImageSrc = cardCanvas.toDataURL("image/png");
+  aiCardImage.src = state.aiImageSrc;
+  setCardState("complete", message);
+}
+
 // ─────────────────────────────────────────────
 //  PROMPT BUILDER
 // ─────────────────────────────────────────────
@@ -1429,38 +1437,48 @@ async function generateAiCardImage() {
 
   try {
     const imgDataUrl = await sourceImageAsPngDataUrl();
-    const response = await fetch("/api/generate-traveler-card", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        imageDataUrl: imgDataUrl,
-        prompt: buildPrompt(state.result),
-        persona: state.result.persona.title,
-        destinations: state.result.places.map(p => p.name)
-      })
-    });
+    let response;
+    try {
+      response = await fetch("/api/generate-traveler-card", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageDataUrl: imgDataUrl,
+          prompt: buildPrompt(state.result),
+          persona: state.result.persona.title,
+          destinations: state.result.places.map(p => p.name)
+        })
+      });
+    } catch {
+      await completeWithCanvasCard("Canvas card ready. Connect the local API to generate an AI-illustrated version.");
+      providerNote.textContent = "AI image generation requires running the Node server with OPENAI_API_KEY or XAI_API_KEY set.";
+      return;
+    }
 
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Image generation failed.");
+    const rawPayload = await response.text();
+    let payload = {};
+    try {
+      payload = rawPayload ? JSON.parse(rawPayload) : {};
+    } catch {
+      payload = {};
+    }
+
+    if (!response.ok || !payload.imageDataUrl) {
+      await completeWithCanvasCard("Canvas card ready. Connect the local API to generate an AI-illustrated version.");
+      providerNote.textContent = "AI image generation requires running the Node server with OPENAI_API_KEY or XAI_API_KEY set.";
+      return;
+    }
 
     state.aiImageSrc = payload.imageDataUrl;
     aiCardImage.src = state.aiImageSrc;
     setCardState("complete", `Illustrated card generated with ${payload.provider || "the image provider"}.`);
   } catch (err) {
-    // Fallback: render canvas card and use it
-    if (state.result) {
-      try {
-        await renderCanvasCard(state.result);
-        state.aiImageSrc = cardCanvas.toDataURL("image/png");
-        aiCardImage.src = state.aiImageSrc;
-        setCardState("complete", "Canvas card ready. To get an AI-illustrated card, run this locally with an API key (see README).");
-        providerNote.textContent = "AI image generation requires running the Node server with OPENAI_API_KEY or XAI_API_KEY set.";
-      } catch {
-        setCardState("error", `${err.message} — set up a local server with an API key to generate AI cards.`);
-        providerNote.textContent = "See README for setup instructions.";
-      }
-    } else {
-      setCardState("error", err.message);
+    try {
+      await completeWithCanvasCard("Canvas card ready. To get an AI-illustrated card, run this locally with an API key (see README).");
+      providerNote.textContent = "AI image generation requires running the Node server with OPENAI_API_KEY or XAI_API_KEY set.";
+    } catch {
+      setCardState("error", `${err.message} — set up a local server with an API key to generate AI cards.`);
+      providerNote.textContent = "See README for setup instructions.";
     }
   }
 }
