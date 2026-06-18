@@ -227,6 +227,41 @@
       margin-bottom: 0;
     }
 
+    .companion-card {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,250,241,0.74);
+      box-shadow: 5px 5px 0 rgba(18,54,91,0.12);
+    }
+
+    .companion-avatar {
+      width: 96px;
+      height: 96px;
+      filter: drop-shadow(0 8px 12px rgba(61,43,25,0.16));
+    }
+
+    .companion-copy { display: grid; gap: 4px; }
+
+    .companion-copy strong {
+      color: var(--navy);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem;
+      line-height: 1.1;
+    }
+
+    .companion-copy span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
     /* ─── PHOTO STEP ─── */
     .control-stack { display: grid; gap: 12px; }
 
@@ -657,6 +692,29 @@
             <p class="screen-copy">Answer fun questions. Get your persona. See where you belong.</p>
           </div>
 
+          <div class="companion-card" aria-label="TravelQuiz companion character">
+            <svg class="companion-avatar" viewBox="0 0 120 120" role="img" aria-label="Smiling traveler companion">
+              <circle cx="60" cy="60" r="56" fill="#f8e7c2"/>
+              <path d="M20 73c8 22 28 35 50 28 21-7 32-29 24-51-7-20-27-32-48-25-21 7-33 28-26 48z" fill="#fffaf1"/>
+              <path d="M34 46c5-18 35-29 51-9 6 8 8 20 4 31-7-16-34-21-55-6-2-5-2-11 0-16z" fill="#12365b"/>
+              <circle cx="43" cy="63" r="7" fill="#ffd8c8"/>
+              <circle cx="80" cy="63" r="7" fill="#ffd8c8"/>
+              <circle cx="48" cy="58" r="4" fill="#1c1a17"/>
+              <circle cx="74" cy="58" r="4" fill="#1c1a17"/>
+              <path d="M53 72c5 5 12 5 17 0" stroke="#1c1a17" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path d="M31 35c9-13 26-18 42-12l-5-12 12 18c-17-8-35-5-49 6z" fill="#cf4c3a"/>
+              <path d="M31 35c12 4 31 2 49-6" stroke="#1c1a17" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M27 91c13-17 53-19 69 0-18 19-50 21-69 0z" fill="#7db7d6"/>
+              <path d="M60 79l10 15-10 9-10-9 10-15z" fill="#cf4c3a"/>
+              <path d="M24 76l-11 5 10 6" stroke="#d79a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M96 31l12-7-6 13" stroke="#d79a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <p class="companion-copy">
+              <strong>Meet Pip, your postcard pal.</strong>
+              <span>A sweeter demo character steps in when you skip the selfie.</span>
+            </p>
+          </div>
+
           <div class="control-stack">
             <div class="photo-stage is-empty" id="photoStage">
               <img id="photoPreview" src="" alt="Selected selfie preview">
@@ -1078,10 +1136,11 @@ function strongestAxes(score) {
 //  CANVAS CARD RENDER (fallback / download base)
 // ─────────────────────────────────────────────
 function loadImage(src) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.addEventListener("load", () => resolve(img));
+    img.addEventListener("error", () => reject(new Error("Image could not be loaded.")));
     img.src = src;
   });
 }
@@ -1110,7 +1169,7 @@ function drawWrappedText(ctx, text, x, y, maxW, lh, maxLines = 3) {
 }
 
 async function sourceImageAsPngDataUrl() {
-  const src = state.imageSrc || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect width='400' height='600' fill='%23efe4d3'/%3E%3Ccircle cx='200' cy='200' r='80' fill='%23d9cbb6'/%3E%3Crect x='120' y='310' width='160' height='200' rx='20' fill='%23d9cbb6'/%3E%3C/svg%3E";
+  const src = state.imageSrc || DEMO_AVATAR_DATA_URL;
   const img = await loadImage(src);
   const c = document.createElement("canvas");
   c.width = 1024; c.height = 1536;
@@ -1131,7 +1190,7 @@ async function sourceImageAsPngDataUrl() {
 async function renderCanvasCard(result) {
   const ctx = cardCanvas.getContext("2d");
   const s = result.style;
-  const img = await loadImage(state.imageSrc || "");
+  const img = await loadImage(state.imageSrc || DEMO_AVATAR_DATA_URL);
   const W = cardCanvas.width, H = cardCanvas.height;
 
   ctx.fillStyle = s.bg; ctx.fillRect(0, 0, W, H);
@@ -1145,16 +1204,14 @@ async function renderCanvasCard(result) {
   drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 28); ctx.fill();
   ctx.strokeStyle = "#1c1a17"; ctx.lineWidth = 8; ctx.stroke();
 
-  if (img.src) {
-    ctx.save();
-    drawRoundedRect(ctx, 96, 140, W - 192, 520, 24); ctx.clip();
-    const ir = img.width / img.height;
-    const br = (W - 192) / 520;
-    let dw = W - 192, dh = 520;
-    if (ir > br) dw = dh * ir; else dh = dw / ir;
-    ctx.drawImage(img, 96 - (dw - (W - 192)) / 2, 140 - (dh - 520) / 2, dw, dh);
-    ctx.restore();
-  }
+  ctx.save();
+  drawRoundedRect(ctx, 96, 140, W - 192, 520, 24); ctx.clip();
+  const ir = img.width / img.height;
+  const br = (W - 192) / 520;
+  let dw = W - 192, dh = 520;
+  if (ir > br) dw = dh * ir; else dh = dw / ir;
+  ctx.drawImage(img, 96 - (dw - (W - 192)) / 2, 140 - (dh - 520) / 2, dw, dh);
+  ctx.restore();
 
   ctx.fillStyle = s.secondary; ctx.fillRect(96, 92, W - 192, 66);
   ctx.fillStyle = "#fffaf1"; ctx.font = "900 36px system-ui,sans-serif";
@@ -1208,15 +1265,45 @@ function setCardState(status, message) {
 // ─────────────────────────────────────────────
 //  PROMPT BUILDER
 // ─────────────────────────────────────────────
-const CARD_PROMPT_BASE = `Create a collectible "Traveler Trading Card" featuring the uploaded person as the central character, transforming them into an idealized 1950s-1960s Jet Age travel archetype. The card should feel like a rare artifact from the golden age of international travel: sophisticated, worldly, aspirational, and graphically elegant.
+const DEMO_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8d4e8"/>
+      <stop offset="1" stop-color="#fff3dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1536" fill="url(#sky)"/>
+  <circle cx="820" cy="190" r="92" fill="#ffd778" opacity=".9"/>
+  <path d="M106 1100c130-116 244-163 386-141 160 24 260 98 425 24v553H106z" fill="#ead7c1"/>
+  <path d="M202 526c19-176 175-287 338-246 148 37 242 188 205 336-38 151-191 243-342 205-139-35-216-155-201-295z" fill="#fffaf1"/>
+  <path d="M294 420c58-146 280-200 403-55 56 66 72 168 37 258-47-126-269-164-438-54-22-48-23-101-2-149z" fill="#12365b"/>
+  <path d="M274 417c84 34 242 15 383-58" stroke="#1c1a17" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <path d="M290 398c83-104 225-138 356-88l-40-92 94 142c-136-63-286-41-410 38z" fill="#cf4c3a"/>
+  <circle cx="352" cy="568" r="44" fill="#ffd8c8"/>
+  <circle cx="676" cy="568" r="44" fill="#ffd8c8"/>
+  <circle cx="408" cy="518" r="31" fill="#1c1a17"/>
+  <circle cx="617" cy="518" r="31" fill="#1c1a17"/>
+  <circle cx="420" cy="507" r="9" fill="#fffaf1"/>
+  <circle cx="629" cy="507" r="9" fill="#fffaf1"/>
+  <path d="M446 634c49 49 128 49 177 0" stroke="#1c1a17" stroke-width="28" stroke-linecap="round" fill="none"/>
+  <path d="M218 918c99-160 491-182 626 0-159 202-463 213-626 0z" fill="#7db7d6"/>
+  <path d="M515 806l88 162-88 93-88-93 88-162z" fill="#cf4c3a"/>
+  <path d="M196 720l-92 43 82 55" stroke="#d79a2b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M810 360l105-66-49 117" stroke="#d79a2b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M166 1260h692" stroke="#12365b" stroke-width="18" stroke-linecap="round" stroke-dasharray="44 34"/>
+</svg>`;
 
-Use the uploaded photo to preserve the person's recognizable facial structure, hair, age, and overall identity while stylizing them into a beautifully illustrated midcentury travel character.
+const DEMO_AVATAR_DATA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(DEMO_AVATAR_SVG)}`;
+
+const CARD_PROMPT_BASE = `Create a collectible "Traveler Trading Card" featuring the uploaded person as the central character, transforming them into an idealized 1950s-1960s Jet Age travel archetype. The card should feel like a rare artifact from the golden age of international travel: sophisticated, worldly, aspirational, charming, and graphically elegant.
+
+Use the uploaded photo to preserve the person's recognizable facial structure, hair, age, and overall identity while stylizing them into a beautifully illustrated midcentury travel character with a warmer, cuter presence: bright expressive eyes, a friendly smile, soft cheek color, rounded shapes, a playful scarf or tiny travel accessory, and gentle storybook charm. Keep the person adult, stylish, and recognizable; avoid making them childish or doll-like.
 
 Overall style: 1950s-1960s Jet Age illustration aesthetic, midcentury airline advertising influence, vintage Pan Am / TWA / SAS poster sensibility, Swiss-modernist layout systems, gouache, ink, airbrush, warm paper tones, restrained luxury palettes.
 
-The final composition should resemble a premium vertical collectible card with a large illustrated hero portrait, archetype title prominently displayed, card number or classification markers, small travel graphics and iconography, traits/specifications area, destination references, route lines, globes, stars, or airline-era symbols, and carefully designed typography hierarchy.
+The final composition should resemble a premium vertical collectible card with a large illustrated hero portrait, archetype title prominently displayed, card number or classification markers, small travel graphics and iconography, traits/specifications area, destination references, route lines, globes, stars, cute passport stamps, tiny luggage stickers, or airline-era symbols, and carefully designed typography hierarchy.
 
-Mood: aspirational, elegant, nostalgic, cosmopolitan, intelligent, collected, and slightly mythologized.`;
+Mood: aspirational, elegant, nostalgic, cosmopolitan, intelligent, friendly, adorable but refined, and slightly mythologized.`;
 
 function buildPrompt(result) {
   const places = result.places.map(p => `${p.name}, ${p.region}`).join("; ");
