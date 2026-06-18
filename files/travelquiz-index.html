@@ -1168,19 +1168,140 @@ function drawWrappedText(ctx, text, x, y, maxW, lh, maxLines = 3) {
   lines.slice(0, maxLines).forEach((l, i) => ctx.fillText(l, x, y + i * lh));
 }
 
+function drawDemoAvatar(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#a8d4e8");
+  sky.addColorStop(1, "#fff3dc");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "#ffd778";
+  ctx.beginPath();
+  ctx.arc(w * 0.82, h * 0.18, w * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ead7c1";
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.84);
+  ctx.bezierCurveTo(w * 0.25, h * 0.62, w * 0.5, h * 0.95, w, h * 0.72);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#d79a2b";
+  ctx.lineWidth = Math.max(4, w * 0.018);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(w * 0.13, h * 0.43);
+  ctx.lineTo(w * 0.03, h * 0.49);
+  ctx.lineTo(w * 0.12, h * 0.56);
+  ctx.moveTo(w * 0.88, h * 0.16);
+  ctx.lineTo(w * 0.98, h * 0.08);
+  ctx.lineTo(w * 0.94, h * 0.24);
+  ctx.stroke();
+
+  ctx.fillStyle = "#7db7d6";
+  ctx.beginPath();
+  ctx.ellipse(w * 0.52, h * 0.96, w * 0.36, h * 0.22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fffaf1";
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, h * 0.5, w * 0.29, h * 0.31, -0.06, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#12365b";
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, h * 0.35, w * 0.31, h * 0.17, -0.08, Math.PI, Math.PI * 2);
+  ctx.lineTo(w * 0.82, h * 0.51);
+  ctx.bezierCurveTo(w * 0.67, h * 0.42, w * 0.43, h * 0.39, w * 0.23, h * 0.51);
+  ctx.bezierCurveTo(w * 0.19, h * 0.45, w * 0.22, h * 0.38, w * 0.5, h * 0.35);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#cf4c3a";
+  ctx.beginPath();
+  ctx.moveTo(w * 0.23, h * 0.28);
+  ctx.bezierCurveTo(w * 0.36, h * 0.13, w * 0.62, h * 0.12, w * 0.76, h * 0.27);
+  ctx.lineTo(w * 0.67, h * 0.16);
+  ctx.lineTo(w * 0.79, h * 0.34);
+  ctx.bezierCurveTo(w * 0.58, h * 0.27, w * 0.39, h * 0.28, w * 0.23, h * 0.28);
+  ctx.fill();
+
+  ctx.strokeStyle = "#1c1a17";
+  ctx.lineWidth = Math.max(3, w * 0.012);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.24, h * 0.29);
+  ctx.bezierCurveTo(w * 0.42, h * 0.35, w * 0.62, h * 0.32, w * 0.79, h * 0.24);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffd8c8";
+  ctx.beginPath();
+  ctx.arc(w * 0.34, h * 0.55, w * 0.055, 0, Math.PI * 2);
+  ctx.arc(w * 0.68, h * 0.55, w * 0.055, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#1c1a17";
+  ctx.beginPath();
+  ctx.arc(w * 0.41, h * 0.49, w * 0.032, 0, Math.PI * 2);
+  ctx.arc(w * 0.62, h * 0.49, w * 0.032, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fffaf1";
+  ctx.beginPath();
+  ctx.arc(w * 0.42, h * 0.48, w * 0.01, 0, Math.PI * 2);
+  ctx.arc(w * 0.63, h * 0.48, w * 0.01, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#1c1a17";
+  ctx.lineWidth = Math.max(4, w * 0.022);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.45, h * 0.64);
+  ctx.bezierCurveTo(w * 0.5, h * 0.71, w * 0.59, h * 0.71, w * 0.64, h * 0.64);
+  ctx.stroke();
+
+  ctx.fillStyle = "#cf4c3a";
+  ctx.beginPath();
+  ctx.moveTo(w * 0.51, h * 0.77);
+  ctx.lineTo(w * 0.62, h * 0.97);
+  ctx.lineTo(w * 0.51, h * 1.05);
+  ctx.lineTo(w * 0.4, h * 0.97);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#12365b";
+  ctx.lineWidth = Math.max(4, w * 0.014);
+  ctx.setLineDash([w * 0.045, w * 0.035]);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.17, h * 0.93);
+  ctx.lineTo(w * 0.83, h * 0.93);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.restore();
+}
+
 async function sourceImageAsPngDataUrl() {
-  const src = state.imageSrc || DEMO_AVATAR_DATA_URL;
-  const img = await loadImage(src);
   const c = document.createElement("canvas");
   c.width = 1024; c.height = 1536;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#fff3dc";
-  ctx.fillRect(0, 0, c.width, c.height);
-  const scale = Math.min(860 / img.width, 1040 / img.height);
-  const dw = Math.round(img.width * scale);
-  const dh = Math.round(img.height * scale);
-  const x = Math.round((c.width - dw) / 2);
-  ctx.drawImage(img, x, 160, dw, dh);
+  if (state.imageSrc) {
+    const img = await loadImage(state.imageSrc);
+    ctx.fillStyle = "#fff3dc";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const scale = Math.min(860 / img.width, 1040 / img.height);
+    const dw = Math.round(img.width * scale);
+    const dh = Math.round(img.height * scale);
+    const x = Math.round((c.width - dw) / 2);
+    ctx.drawImage(img, x, 160, dw, dh);
+  } else {
+    drawDemoAvatar(ctx, 0, 0, c.width, c.height);
+  }
   ctx.strokeStyle = "#12365b";
   ctx.lineWidth = 18;
   ctx.strokeRect(52, 52, c.width - 104, c.height - 104);
@@ -1190,7 +1311,6 @@ async function sourceImageAsPngDataUrl() {
 async function renderCanvasCard(result) {
   const ctx = cardCanvas.getContext("2d");
   const s = result.style;
-  const img = await loadImage(state.imageSrc || DEMO_AVATAR_DATA_URL);
   const W = cardCanvas.width, H = cardCanvas.height;
 
   ctx.fillStyle = s.bg; ctx.fillRect(0, 0, W, H);
@@ -1206,11 +1326,16 @@ async function renderCanvasCard(result) {
 
   ctx.save();
   drawRoundedRect(ctx, 96, 140, W - 192, 520, 24); ctx.clip();
-  const ir = img.width / img.height;
-  const br = (W - 192) / 520;
-  let dw = W - 192, dh = 520;
-  if (ir > br) dw = dh * ir; else dh = dw / ir;
-  ctx.drawImage(img, 96 - (dw - (W - 192)) / 2, 140 - (dh - 520) / 2, dw, dh);
+  if (state.imageSrc) {
+    const img = await loadImage(state.imageSrc);
+    const ir = img.width / img.height;
+    const br = (W - 192) / 520;
+    let dw = W - 192, dh = 520;
+    if (ir > br) dw = dh * ir; else dh = dw / ir;
+    ctx.drawImage(img, 96 - (dw - (W - 192)) / 2, 140 - (dh - 520) / 2, dw, dh);
+  } else {
+    drawDemoAvatar(ctx, 96, 140, W - 192, 520);
+  }
   ctx.restore();
 
   ctx.fillStyle = s.secondary; ctx.fillRect(96, 92, W - 192, 66);
@@ -1265,36 +1390,6 @@ function setCardState(status, message) {
 // ─────────────────────────────────────────────
 //  PROMPT BUILDER
 // ─────────────────────────────────────────────
-const DEMO_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536">
-  <defs>
-    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" stop-color="#a8d4e8"/>
-      <stop offset="1" stop-color="#fff3dc"/>
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1536" fill="url(#sky)"/>
-  <circle cx="820" cy="190" r="92" fill="#ffd778" opacity=".9"/>
-  <path d="M106 1100c130-116 244-163 386-141 160 24 260 98 425 24v553H106z" fill="#ead7c1"/>
-  <path d="M202 526c19-176 175-287 338-246 148 37 242 188 205 336-38 151-191 243-342 205-139-35-216-155-201-295z" fill="#fffaf1"/>
-  <path d="M294 420c58-146 280-200 403-55 56 66 72 168 37 258-47-126-269-164-438-54-22-48-23-101-2-149z" fill="#12365b"/>
-  <path d="M274 417c84 34 242 15 383-58" stroke="#1c1a17" stroke-width="24" stroke-linecap="round" fill="none"/>
-  <path d="M290 398c83-104 225-138 356-88l-40-92 94 142c-136-63-286-41-410 38z" fill="#cf4c3a"/>
-  <circle cx="352" cy="568" r="44" fill="#ffd8c8"/>
-  <circle cx="676" cy="568" r="44" fill="#ffd8c8"/>
-  <circle cx="408" cy="518" r="31" fill="#1c1a17"/>
-  <circle cx="617" cy="518" r="31" fill="#1c1a17"/>
-  <circle cx="420" cy="507" r="9" fill="#fffaf1"/>
-  <circle cx="629" cy="507" r="9" fill="#fffaf1"/>
-  <path d="M446 634c49 49 128 49 177 0" stroke="#1c1a17" stroke-width="28" stroke-linecap="round" fill="none"/>
-  <path d="M218 918c99-160 491-182 626 0-159 202-463 213-626 0z" fill="#7db7d6"/>
-  <path d="M515 806l88 162-88 93-88-93 88-162z" fill="#cf4c3a"/>
-  <path d="M196 720l-92 43 82 55" stroke="#d79a2b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M810 360l105-66-49 117" stroke="#d79a2b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M166 1260h692" stroke="#12365b" stroke-width="18" stroke-linecap="round" stroke-dasharray="44 34"/>
-</svg>`;
-
-const DEMO_AVATAR_DATA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(DEMO_AVATAR_SVG)}`;
-
 const CARD_PROMPT_BASE = `Create a collectible "Traveler Trading Card" featuring the uploaded person as the central character, transforming them into an idealized 1950s-1960s Jet Age travel archetype. The card should feel like a rare artifact from the golden age of international travel: sophisticated, worldly, aspirational, charming, and graphically elegant.
 
 Use the uploaded photo to preserve the person's recognizable facial structure, hair, age, and overall identity while stylizing them into a beautifully illustrated midcentury travel character with a warmer, cuter presence: bright expressive eyes, a friendly smile, soft cheek color, rounded shapes, a playful scarf or tiny travel accessory, and gentle storybook charm. Keep the person adult, stylish, and recognizable; avoid making them childish or doll-like.
